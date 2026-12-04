@@ -5,5 +5,4 @@
 .mvn/settings.local.xml
 settings.xml
 *.log
-target/*
-!target/*.jar
+target/

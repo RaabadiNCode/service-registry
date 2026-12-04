@@ -12,47 +12,31 @@ Require Java 21. The Maven wrapper is included.
 .\mvnw.cmd verify
 ```
 
-Depends on the published `com.rnc:parent` POM. `../parent/pom.xml` is an optional local-development lookup; when absent Maven resolves the pinned parent from the configured registry. No sibling checkout is required once the artifacts are published.
+Depends on `com.rnc:parent` POM. `../parent/pom.xml` is an optional local-development lookup; when absent Maven resolves the pinned parent from the configured registry. No sibling checkout is required once the artifacts are published.
 
-For a custom artifact registry, set `MAVEN_REPOSITORY_URL`; add `MAVEN_USERNAME` and `MAVEN_TOKEN` only if authentication is required. Render ignored settings and use them:
+## Local development
 
-```powershell
-python build/settings.py
-.\mvnw.cmd -s .mvn/settings.local.xml verify
-```
+Install `parent` into your local Maven cache first (`.\mvnw.cmd -N install` from its root). User-service also needs `core` installed (`.\mvnw.cmd install` from its root). Then run this repository's Maven verification normally. The combined workspace offers `.\mvnw.cmd verify` from `platform`.
 
-Registry credentials are never stored in tracked files. Publication has not been performed; commerce service standalone builds require the internal parent/core artifacts to be published first. In the combined workspace, `platform/pom.xml` offers an optional integration reactor and platform Compose bootstraps local artifacts automatically. Neither is a release-build requirement.
+Platform Compose installs parent/core in its local build image automatically, so current Docker development needs no artifact registry setup. A clean standalone checkout still needs its documented Maven artifacts available; public GitHub source alone does not publish those artifacts.
 
-## Delivery
+## Current scope
 
-`ci.yml` runs tests/builds on pull requests and main pushes. The manual `release.yml` verifies the application and publishes a SHA-tagged image to GHCR only when triggered in a configured GitHub repository. Repository variables/secrets use the environment names above. No workflow has been executed remotely by this change.
-
-Versions are explicit and independent. Current `SNAPSHOT` versions are development versions. Publish fixed dependency/parent versions and update consumer references before tagging production releases. Licensing and public publication remain user decisions.
+Run relevant checks manually. CI/CD, registry credential helpers, artifact/image publishing and deployment automation are deferred until deployment/release work is requested. No license has been selected.
 
 ## Docker
 
-From this repository root:
+For local development with the sibling repositories checked out, run from `platform`:
 
 ```powershell
-docker build -t service-registry:local .
+docker compose -f compose.yml -f compose.dev.yml up -d --build
 ```
 
-The Dockerfile uses only files in this repository. For a custom Maven registry, render settings as above and pass them as a build secret:
+Source/POM bind mounts and `docker/dev.sh` rebuild code and restart only Java after a successful save. The container stays running; a failed later build keeps the previous application running until a corrected save. This is local development reload.
 
-```powershell
-docker build --secret id=maven_settings,src=.mvn/settings.local.xml -t service-registry:local .
-```
+This repository owns its Dockerfile and source build context. It has `development` (source watcher), `build` (Maven packaging), and `runtime` (non-root Java 21 JRE) stages. Base Compose uses runtime images; the overlay selects development images. There are no CI-only packaging stages or registry publishing steps. Standalone image builds still need parent/core artifacts resolvable inside the Maven build image; use the platform's local dependency bootstrap during development.
 
-Alternatively, build/test the jar first, then package that exact jar:
-
-```powershell
-.\mvnw.cmd -s .mvn/settings.local.xml verify
-docker build --target packaged -t service-registry:local .
-```
-
-`development` runs the source watcher; `runtime` builds from source; `packaged` consumes a previously verified jar. The local platform may seed the Maven build image with parent/core artifacts, but a normal independent image build uses public Maven tooling and configured published dependencies.
-
-Development mounts and infrastructure wiring are defined in the optional `platform` integration repository. The runtime image uses a non-root Java 21 JRE. Do not commit `.env` or rendered Maven settings.
+Do not commit `.env`, local Maven settings or build output.
 
 ## Configuration
 

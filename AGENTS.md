@@ -1,0 +1,12 @@
+# service-registry working agreement
+
+- Read `README.md` and `docs/PLAN.md` before changes. In the full workspace, also read `../AGENTS.md` and `../platform/docs/PROJECT_PLAN.md` when present. Standalone checkouts use these local instructions without requiring sibling source repositories.
+- Use short kebab-case names: `user-service`, `core`, `security`, `kafka`; avoid technology/organization prefixes in repository and artifact names. Keep Java package namespaces such as `com.rnc`.
+- Apply hexagonal boundaries to business services: framework-free domain/application, inbound use-case ports, outbound provider/persistence ports and outer adapters/configuration. Do not manufacture business layers in registry/gateway/build libraries. Existing user-service strict-boundary work remains tracked under U-02; this restructure does not claim it completed.
+- Use readable names, constructor injection, SOLID/OOP, composition, KISS, YAGNI, pragmatic DRY and patterns justified by current needs. Add no speculative dependencies/infrastructure/services.
+- Preserve API contracts, subject-based ownership, independent JWT verification, existing configuration defaults and service-owned data. Ask before any Keycloak configuration change. Never claim a profile by matching email alone.
+- Keep this repository independently buildable from documented artifact dependencies. Do not copy sibling source into its release Docker build. Reusable public capabilities use public build dependencies and configurable integrations; they must not require the commerce database/client/realm/gateway/Eureka.
+- Keep credentials out of source/logs/images. `build/settings.py` writes only ignored local settings from environment variables; Docker builds accept optional BuildKit settings secrets. Never commit the rendered file.
+- Add reliability/availability mechanisms only for concrete workflow requirements. Use safe bounded retries, timeouts, idempotency, deliberate transactions and recovery where needed; no false-success fallback for critical operations.
+- After each coherent code change, update `docs/PLAN.md` with behavior, evidence, blockers and next action. Update the integration plan too when present and affected. Report only checks actually run; keep runtime/publication blockers explicit.
+- CI verifies this repository; publication workflows are manual. Do not publish packages/images, choose a license, change Keycloak or delete data without the user's authorization.
